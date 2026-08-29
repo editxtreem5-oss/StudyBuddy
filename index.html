@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chalkboard Buddy</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #111;
+  font-family: Inter, sans-serif;
+}
+
+#app {
+  max-width: 420px;
+  min-height: 100vh;
+  margin: auto;
+}
+
+.sb-app {
+  --board: #1f3d2f;
+  --board-dark: #173024;
+  --chalk: #f4f1e8;
+  --chalk-dim: #cfd6cd;
+  --wood: #8b5e3c;
+  --wood-dark: #6e4a2f;
+  --rule: rgba(244,241,232,.18);
+
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top left, rgba(255,255,255,.05), transparent 60%),
+    radial-gradient(ellipse at bottom right, rgba(255,255,255,.04), transparent 55%),
+    var(--board);
+  color: var(--chalk);
+  border: 10px solid var(--wood);
+  box-shadow: inset 0 0 0 2px var(--wood-dark);
+  overflow: hidden;
+}
+
+.sb-hand {
+  font-family: "Patrick Hand", cursive;
+}
+
+.sb-mono {
+  font-family: "Space Mono", monospace;
+}
+
+/* HOME */
+
+.sb-home {
+  padding: 22px 18px 40px;
+}
+
+.sb-title {
+  font-size: 34px;
+  line-height: 1.05;
+  margin: 4px 0 2px;
+}
+
+.sb-subtitle {
+  color: var(--chalk-dim);
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.sb-underline {
+  width: 64px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--chalk) 0 8px,
+    transparent 8px 12px
+  );
+  margin-bottom: 20px;
+  opacity: .7;
+}
+
+.sb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.sb-card {
+  border: 2px dashed var(--chalk-dim);
+  border-radius: 14px;
+  padding: 16px 12px;
+  background: rgba(255,255,255,.02);
+  color: var(--chalk);
+  cursor: pointer;
+  text-align: left;
+  transition: .15s;
+}
+
+.sb-card:hover {
+  background: rgba(255,255,255,.07);
+  transform: translateY(-2px);
+}
+
+.sb-card-name {
+  font-size: 20px;
+  margin-top: 8px;
+}
+
+.sb-card-label {
+  font-size: 11px;
+  color: var(--chalk-dim);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* SUBJECT HEADER */
+
+.sb-subheader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 12px;
+}
+
+.sb-back {
+  background: none;
+  border: none;
+  color: var(--chalk);
+  cursor: pointer;
+  font-size: 22px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.sb-back:hover {
+  background: rgba(255,255,255,.08);
+}
+
+.sb-subtitle-name {
+  font-size: 24px;
+}
+
+/* TABS */
+
+.sb-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sb-tab {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--chalk-dim);
+  font-family: Inter;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 4px 10px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.sb-tab.active {
+  color: var(--chalk);
+}
+
+.sb-body {
+  padding: 16px;
+  min-height: 450px;
+}
+
+/* NOTES */
+
+.sb-note {
+  border-top: 1px dashed var(--rule);
+  padding: 14px 2px;
+  cursor: pointer;
+}
+
+.sb-note:first-child {
+  border-top: none;
+}
+
+.sb-note-title {
+  font-size: 18px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.sb-note-body {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--chalk-dim);
+  margin-top: 8px;
+}
+
+/* QUIZ */
+
+.sb-quiz-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sb-q {
+  font-size: 20px;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.sb-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 2px solid var(--rule);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--chalk);
+  font-family: Inter;
+  font-size: 14px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.sb-opt.correct {
+  border-color: #7fd88f;
+  background: rgba(127,216,143,.12);
+}
+
+.sb-opt.wrong {
+  border-color: #e88787;
+  background: rgba(232,135,135,.12);
+}
+
+.sb-next {
+  margin-top: 6px;
+  background: var(--chalk);
+  color: var(--board-dark);
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.score {
+  text-align: center;
+  padding: 40px 10px;
+}
+
+/* CHAT */
+
+.chat {
+  height: 430px;
+  display: flex;
+  flex-direction: column;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.bubble {
+  max-width: 80%;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+}
+
+.user {
+  margin-left: auto;
+  background: rgba(255,255,255,.1);
+  border-bottom-right-radius: 3px;
+}
+
+.bot {
+  margin-right: auto;
+  border: 1.5px dashed var(--chalk-dim);
+  border-bottom-left-radius: 3px;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  border-top: 1px dashed var(--rule);
+  padding-top: 10px;
+}
+
+.chat-input {
+  flex: 1;
+  background: rgba(255,255,255,.05);
+  border: 1.5px solid var(--rule);
+  border-radius: 20px;
+  padding: 9px 14px;
+  color: white;
+  outline: none;
+}
+
+.send {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+/* TALLY */
+
+.tally {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.tally-group {
+  font-size: 18px;
+  letter-spacing: -4px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+
+/* =========================================================
+   SUBJECT DATA
+========================================================= */
+
+const SUBJECTS = [
+
+{
+id:"hindi",
+name:"हिंदी",
+label:"Hindi",
+color:"#E8747C",
+icon:"📖",
+
+notes:[
+{
+title:"संज्ञा (Noun)",
+body:"संज्ञा किसी व्यक्ति, वस्तु, स्थान या भाव के नाम को कहते हैं। इसके मुख्य भेद हैं: व्यक्तिवाचक (राम, दिल्ली), जातिवाचक (लड़का, नदी), भाववाचक (ईमानदारी, खुशी), और द्रव्यवाचक (सोना, पानी)।"
+},
+{
+title:"मुहावरे (Idioms)",
+body:"मुहावरा एक ऐसा वाक्यांश है जिसका शाब्दिक अर्थ न लेकर विशेष अर्थ लिया जाता है। जैसे 'आँखें खुलना' का अर्थ है सच्चाई का पता चलना, 'नाक में दम करना' यानी बहुत परेशान करना।"
+},
+{
+title:"अलंकार",
+body:"जब शब्दों के प्रयोग से भाषा में सुंदरता आती है, उसे अलंकार कहते हैं। मुख्य भेद: अनुप्रास, उपमा और रूपक।"
+}
+],
+
+quiz:[
+["'राम' किस प्रकार की संज्ञा है?",["जातिवाचक","व्यक्तिवाचक","भाववाचक","द्रव्यवाचक"],1],
+["'आँखें खुलना' मुहावरे का अर्थ है:",["सो जाना","सच्चाई का पता चलना","रोना","देखना बंद करना"],1],
+["'कल कोमल कमल खिला' में कौन सा अलंकार है?",["उपमा","रूपक","अनुप्रास","उत्प्रेक्षा"],2],
+["'ईमानदारी' किस प्रकार की संज्ञा है?",["जातिवाचक","भाववाचक","व्यक्तिवाचक","द्रव्यवाचक"],1],
+["'नाक में दम करना' का अर्थ है:",["खुश करना","बहुत परेशान करना","मदद करना","चुप रहना"],1]
+]
+},
+
+{
+id:"english",
+name:"English",
+label:"English",
+color:"#7EC8E3",
+icon:"✍️",
+
+notes:[
+{
+title:"Parts of Speech",
+body:"Nouns name things, verbs show action, adjectives describe nouns, adverbs describe verbs, and pronouns replace nouns."
+},
+{
+title:"Tenses",
+body:"Tense shows when an action happens. Present, Past and Future each have different forms."
+},
+{
+title:"Figures of Speech",
+body:"Simile compares using like or as. Metaphor says one thing is another. Personification gives human traits to non-human things."
+}
+],
+
+quiz:[
+["Which word is a verb in: 'She quickly ran home'?",["quickly","ran","home","she"],1],
+["'I have finished my homework' is which tense?",["Simple past","Present perfect","Future simple","Past continuous"],1],
+["'Time is a thief' is an example of:",["Simile","Metaphor","Alliteration","Rhyme"],1],
+["Which is an adjective in: 'The tall boy ran'?",["tall","boy","ran","the"],0],
+["'As brave as a lion' is a:",["Metaphor","Simile","Personification","Hyperbole"],1]
+]
+},
+
+{
+id:"ai",
+name:"AI",
+label:"Artificial Intelligence",
+color:"#C6A0E8",
+icon:"🤖",
+
+notes:[
+{
+title:"What is AI?",
+body:"Artificial Intelligence means teaching computers to perform tasks that normally need human thinking — like recognising faces, understanding speech, or playing chess."
+},
+{
+title:"AI, ML and Deep Learning",
+body:"AI is the big umbrella idea. Machine Learning is a way to achieve AI by letting computers learn from examples. Deep Learning uses layered neural networks."
+},
+{
+title:"AI in Daily Life",
+body:"Voice assistants, YouTube recommendations, face unlock, spam filters and traffic prediction are examples of AI in daily life."
+}
+],
+
+quiz:[
+["AI stands for:",["Automatic Intelligence","Artificial Intelligence","Applied Information","Advanced Internet"],1],
+["Machine Learning is:",["A part of AI","Bigger than AI","Unrelated to AI","A hardware device"],0],
+["Which uses Deep Learning most commonly?",["Calculator app","Face recognition","Alarm clock","Notepad"],1],
+["AI models mainly learn from:",["Guessing","Data and patterns","Random numbers only","Fixed rules only"],1],
+["Alexa is an example of:",["AI in daily life","Calculator","Search engine","Programming language"],0]
+]
+},
+
+{
+id:"maths",
+name:"Maths",
+label:"Mathematics",
+color:"#E8C547",
+icon:"🧮",
+
+notes:[
+{
+title:"Real Numbers",
+body:"Real numbers include rational and irrational numbers. Every real number can be placed on a number line."
+},
+{
+title:"Linear Equations",
+body:"A linear equation in two variables looks like ax + by + c = 0. They can be solved by substitution, elimination or graphically."
+},
+{
+title:"Triangles",
+body:"Pythagoras Theorem states that in a right triangle, hypotenuse² = base² + height²."
+}
+],
+
+quiz:[
+["Which is irrational?",["4","√2","3/4","0"],1],
+["2x + 3y = 6 has how many variables?",["1","2","3","0"],1],
+["Pythagoras theorem applies to:",["Any triangle","Right triangle","Equilateral triangle","Circles"],1],
+["Hypotenuse = 5, base = 3, height = ?",["2","4","5","6"],1],
+["HCF can be found using:",["Euclid's Division Lemma","Pythagoras","Graphs","Probability"],0]
+]
+},
+
+{
+id:"science",
+name:"Science",
+label:"Science",
+color:"#A8D98E",
+icon:"🧪",
+
+notes:[
+{
+title:"Motion",
+body:"Motion is a change in position over time. Speed = distance/time. Acceleration is the rate of change of velocity."
+},
+{
+title:"Atoms & Molecules",
+body:"Atoms are made of protons, neutrons and electrons. Molecules form when atoms bond together, such as H₂O."
+},
+{
+title:"The Cell",
+body:"The cell is the basic unit of life. Plant cells additionally have a cell wall and chloroplasts."
+}
+],
+
+quiz:[
+["Speed is calculated as:",["time/distance","distance/time","distance × time","distance + time"],1],
+["Water H₂O is made of:",["2 oxygen, 1 hydrogen","2 hydrogen, 1 oxygen","1 hydrogen, 1 oxygen","3 hydrogen"],1],
+["Which part holds DNA?",["Cell wall","Nucleus","Cytoplasm","Chloroplast"],1],
+["Chloroplasts are found in:",["Animal cells","Plant cells","Bacteria","No cells"],1],
+["Rate of change of velocity is:",["Speed","Distance","Acceleration","Mass"],2]
+]
+},
+
+{
+id:"sst",
+name:"SST",
+label:"Social Studies",
+color:"#F2A65A",
+icon:"🌍",
+
+notes:[
+{
+title:"History: Freedom Movement",
+body:"India's freedom struggle included Non-Cooperation (1920), Civil Disobedience (1930) and Quit India (1942), with independence in 1947."
+},
+{
+title:"Geography: Resources",
+body:"Renewable resources include sunlight, wind and water. Non-renewable resources include coal and petroleum."
+},
+{
+title:"Civics: Democracy",
+body:"Democracy is a system where people elect their government through voting."
+}
+],
+
+quiz:[
+["Quit India Movement began in:",["1920","1930","1942","1947"],2],
+["Which is renewable?",["Coal","Petroleum","Sunlight","Natural gas"],2],
+["Democracy means government chosen by:",["Army","People via elections","One family","Foreign powers"],1],
+["India became independent in:",["1942","1930","1947","1950"],2],
+["Non-Cooperation Movement started in:",["1920","1942","1857","1905"],0]
+]
+}
+
+];
+
+
+/* =========================================================
+   STATE
+========================================================= */
+
+let active = null;
+let tab = "notes";
+let openNote = null;
+
+let quiz = {};
+let chats = {};
+
+
+/* =========================================================
+   HOME
+========================================================= */
+
+function home(){
+
+let total = Object.values(quiz)
+.reduce((a,b)=>a+(b.correct||0),0);
+
+document.getElementById("app").innerHTML = `
+
+<div class="sb-app">
+
+<div class="sb-home">
+
+<div class="sb-title sb-hand">
+Chalkboard Buddy 🖍️
+</div>
+
+<div class="sb-subtitle">
+Pick a subject — read notes, take a quiz, or ask a doubt.
+</div>
+
+<div class="sb-underline"></div>
+
+${total>0 ? `
+<div style="margin-bottom:18px;font-size:12px;color:#cfd6cd">
+Total correct so far: ${total} ⭐
+</div>
+`:``}
+
+<div class="sb-grid">
+
+${SUBJECTS.map(s=>`
+
+<button class="sb-card"
+onclick="openSubject('${s.id}')">
+
+<div style="font-size:25px">${s.icon}</div>
+
+<div class="sb-card-name sb-hand"
+style="color:${s.color}">
+${s.name}
+</div>
+
+<div class="sb-card-label">
+${s.label}
+</div>
+
+</button>
+
+`).join("")}
+
+</div>
+
+</div>
+</div>
+`;
+}
+
+
+/* =========================================================
+   OPEN SUBJECT
+========================================================= */
+
+function openSubject(id){
+
+active = SUBJECTS.find(s=>s.id===id);
+
+tab="notes";
+openNote=null;
+
+renderSubject();
+}
+
+
+/* =========================================================
+   SUBJECT SCREEN
+========================================================= */
+
+function renderSubject(){
+
+document.getElementById("app").innerHTML = `
+
+<div class="sb-app">
+
+<div class="sb-subheader">
+
+<button class="sb-back"
+onclick="home()">
+←
+</button>
+
+<span style="font-size:22px">
+${active.icon}
+</span>
+
+<div class="sb-subtitle-name sb-hand"
+style="color:${active.color}">
+${active.name}
+</div>
+
+</div>
+
+<div class="sb-tabs">
+
+<button class="sb-tab ${tab==="notes"?"active":""}"
+onclick="changeTab('notes')">
+📓<br>Notes
+</button>
+
+<button class="sb-tab ${tab==="quiz"?"active":""}"
+onclick="changeTab('quiz')">
+☑️<br>Quiz
+</button>
+
+<button class="sb-tab ${tab==="chat"?"active":""}"
+onclick="changeTab('chat')">
+💬<br>Doubts
+</button>
+
+</div>
+
+<div class="sb-body">
+
+<div id="content"></div>
+
+</div>
+
+</div>
+`;
+
+renderContent();
+}
+
+
+function changeTab(t){
+
+tab=t;
+renderSubject();
+
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+function renderContent(){
+
+const el=document.getElementById("content");
+
+if(tab==="notes"){
+
+el.innerHTML=`
+
+${active.notes.map((n,i)=>`
+
+<div class="sb-note"
+onclick="toggleNote(${i})">
+
+<div class="sb-note-title">
+
+${n.title}
+
+<span style="color:${active.color}">
+${openNote===i?"−":"+"}
+</span>
+
+</div>
+
+${openNote===i ? `
+<div class="sb-note-body">
+${n.body}
+</div>
+`:``}
+
+</div>
+
+`).join("")}
+
+`;
+
+}
+
+if(tab==="quiz") renderQuiz(el);
+
+if(tab==="chat") renderChat(el);
+
+}
+
+
+/* =========================================================
+   NOTES
+========================================================= */
+
+function toggleNote(i){
+
+openNote=openNote===i?null:i;
+
+renderContent();
+
+}
+
+
+/* =========================================================
+   QUIZ
+========================================================= */
+
+function renderQuiz(el){
+
+let s=quiz[active.id];
+
+if(!s){
+
+s={
+index:0,
+correct:0,
+wrong:0,
+selected:null,
+finished:false
+};
+
+quiz[active.id]=s;
+
+}
+
+if(s.finished){
+
+el.innerHTML=`
+
+<div class="score">
+
+<div class="sb-hand"
+style="font-size:28px;color:${active.color}">
+Nice work! 🎉
+</div>
+
+<p>
+You got ${s.correct} out of ${active.quiz.length} right.
+</p>
+
+<div style="font-size:28px">
+${"⭐".repeat(s.correct)}
+</div>
+
+<button class="sb-next"
+onclick="restartQuiz()">
+🔄 Try again
+</button>
+
+</div>
+
+`;
+
+return;
+
+}
+
+const q=active.quiz[s.index];
+
+el.innerHTML=`
+
+<div class="sb-quiz-top">
+
+<span class="sb-mono">
+Q${s.index+1} / ${active.quiz.length}
+</span>
+
+<span>
+⭐ ${s.correct}
+</span>
+
+</div>
+
+<div class="sb-q sb-hand">
+${q[0]}
+</div>
+
+${q[1].map((opt,i)=>{
+
+let cls="sb-opt";
+
+if(s.selected!==null){
+
+if(i===q[2])
+cls+=" correct";
+
+else if(i===s.selected)
+cls+=" wrong";
+
+}
+
+return `
+
+<button class="${cls}"
+onclick="selectAnswer(${i})">
+
+${opt}
+
+${s.selected!==null && i===q[2] ? " ✓":""}
+
+${s.selected===i && i!==q[2] ? " ✕":""}
+
+</button>
+
+`;
+
+}).join("")}
+
+${s.selected!==null ? `
+
+<button class="sb-next"
+onclick="nextQuestion()">
+
+${s.index+1>=active.quiz.length
+?"See score"
+:"Next question →"}
+
+</button>
+
+`:``}
+
+`;
+
+}
+
+
+function selectAnswer(i){
+
+let s=quiz[active.id];
+
+if(s.selected!==null)return;
+
+s.selected=i;
+
+if(i===active.quiz[s.index][2])
+s.correct++;
+else
+s.wrong++;
+
+renderContent();
+
+}
+
+
+function nextQuestion(){
+
+let s=quiz[active.id];
+
+if(s.index+1>=active.quiz.length){
+
+s.finished=true;
+
+}else{
+
+s.index++;
+s.selected=null;
+
+}
+
+renderContent();
+
+}
+
+
+function restartQuiz(){
+
+quiz[active.id]={
+index:0,
+correct:0,
+wrong:0,
+selected:null,
+finished:false
+};
+
+renderContent();
+
+}
+
+
+/* =========================================================
+   CHAT
+========================================================= */
+
+function renderChat(el){
+
+if(!chats[active.id])
+chats[active.id]=[];
+
+el.innerHTML=`
+
+<div class="chat">
+
+<div class="messages" id="messages">
+
+${chats[active.id].length===0 ? `
+
+<div style="color:#cfd6cd;font-size:13px;line-height:1.6">
+
+Ask any doubt about ${active.label} — big or small.
+Your tutor is listening. ✏️
+
+</div>
+
+`:``}
+
+${chats[active.id].map(m=>`
+
+<div class="bubble ${m.role}">
+${escapeHTML(m.text)}
+</div>
+
+`).join("")}
+
+</div>
+
+<div class="chat-input-row">
+
+<input
+id="question"
+class="chat-input"
+placeholder="Ask a ${active.label} doubt..."
+onkeydown="if(event.key==='Enter')sendQuestion()"
+>
+
+<button
+class="send"
+onclick="sendQuestion()">
+➤
+</button>
+
+</div>
+
+</div>
+`;
+
+scrollMessages();
+
+}
+
+
+function escapeHTML(text){
+
+return text
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/\n/g,"<br>");
+
+}
+
+
+function sendQuestion(){
+
+const input=document.getElementById("question");
+
+const question=input.value.trim();
+
+if(!question)return;
+
+chats[active.id].push({
+role:"user",
+text:question
+});
+
+input.value="";
+
+renderChat(document.getElementById("content"));
+
+/*
+   This is a demo response.
+
+   To connect a real AI tutor, use your own backend.
+   Never put an Anthropic/OpenAI API key directly
+   inside this HTML file.
+*/
+
+setTimeout(()=>{
+
+chats[active.id].push({
+role:"bot",
+text:
+"Good question! 🤓\\n\\n" +
+"I’m currently running in offline demo mode. " +
+"Connect this page to a secure AI backend to get real AI-powered explanations."
+});
+
+renderChat(document.getElementById("content"));
+
+},600);
+
+}
+
+
+function scrollMessages(){
+
+setTimeout(()=>{
+
+const box=document.getElementById("messages");
+
+if(box)
+box.scrollTop=box.scrollHeight;
+
+},50);
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+home();
+
+</script>
+
+</body>
+</html>
